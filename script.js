@@ -1,10 +1,10 @@
 const $=s=>document.querySelector(s);
 let state={hearts:0,energy:5,score:0,date:1};
 const rivals=[
- {name:'MELODY',role:'THE POPSTAR RIVAL',head:'#ffcae8',hair:'#8d55c7',body:'#ef72b6',bg:'linear-gradient(#ff9ed0 0 72%,#75c982 72%)',line:"Hey! I was saving you a front-row seat. Want to grab a sweet snack?",tag:'Sweet moment'},
- {name:'ALLI',role:'THE ARCADE ACE',head:'#ffc6a5',hair:'#ec6c87',body:'#6a73dc',bg:'linear-gradient(#9c83e8 0 72%,#66bba0 72%)',line:'Winner buys snacks. Loser... also buys snacks. Fancy a match?',tag:'High score'},
- {name:'NOVA',role:'THE STAR GARDENER',head:'#bce59b',hair:'#4e9c62',body:'#ed84b8',bg:'linear-gradient(#8ecbff 0 72%,#79bb69 72%)',line:'I saved you the best view. The stars are almost as bright as you.',tag:'Starlight'},
- {name:'JUJU',role:'THE MAGIC EXPLORER',head:'#efcda8',hair:'#72513f',body:'#e7a84d',bg:'linear-gradient(#6eb2cf 0 72%,#5aaa74 72%)',line:'I found a mysterious route through the old district. Come with me?',tag:'Secret route'}
+ {name:'MELODY',role:'THE POPSTAR RIVAL',head:'#ffcae8',hair:'#8d55c7',body:'#ef72b6',bg:'linear-gradient(#ff9ed0 0 72%,#75c982 72%)',line:"Hey! I was saving you a front-row seat. Want to grab a sweet snack?",tag:'Sweet moment',feature:'Microphone star',ears:'headphones'},
+ {name:'ALLI',role:'THE ARCADE ACE',head:'#ffc6a5',hair:'#ec6c87',body:'#6a73dc',bg:'linear-gradient(#9c83e8 0 72%,#66bba0 72%)',line:'Winner buys snacks. Loser... also buys snacks. Fancy a match?',tag:'High score',feature:'Arcade visor',ears:'goggles'},
+ {name:'NOVA',role:'THE STAR GARDENER',head:'#bce59b',hair:'#4e9c62',body:'#ed84b8',bg:'linear-gradient(#8ecbff 0 72%,#79bb69 72%)',line:'I saved you the best view. The stars are almost as bright as you.',tag:'Starlight',feature:'Moon blossom',ears:'buds'},
+ {name:'JUJU',role:'THE MAGIC EXPLORER',head:'#efcda8',hair:'#72513f',body:'#e7a84d',bg:'linear-gradient(#6eb2cf 0 72%,#5aaa74 72%)',line:'I found a mysterious route through the old district. Come with me?',tag:'Secret route',feature:'Spirit mask',ears:'horns'}
 ];
 const choiceSets=[
  [{text:'Share a sundae',sub:'+2 heart · cozy',gain:2,score:120},{text:'Challenge to race',sub:'+1 heart · playful',gain:1,score:100},{text:'Say you are busy',sub:'-1 heart · distant',gain:-1,score:40}],
