@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starcade Romance</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="phone" id="app">
+    <div class="topbar">
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">♪</button>
+      <div class="logo"><span class="logo-star">★</span><span>STARCADE</span><small>ROMANCE</small></div>
+      <button class="icon-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    </div>
+
+    <section class="screen active" id="homeScreen">
+      <div class="hearts-bg"></div>
+      <div class="title-card">
+        <p>WELCOME TO</p>
+        <h1>STARCADE</h1>
+        <h2>ROMANCE</h2>
+      </div>
+
+      <div class="brawler-stage">
+        <div class="platform"></div>
+        <div class="character pink" id="heroCharacter">
+          <div class="hair"></div><div class="face"><span class="eye left"></span><span class="eye right"></span><span class="mouth"></span></div>
+          <div class="ear left-ear"></div><div class="ear right-ear"></div>
+          <div class="body"><div class="bow">◆</div></div>
+          <div class="arm left-arm"></div><div class="arm right-arm"></div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><span>♥</span><b id="heartsStat">0</b><small>HEARTS</small></div>
+        <div class="stat"><span>⚡</span><b id="energyStat">5</b><small>ENERGY</small></div>
+        <div class="stat"><span>★</span><b id="scoreStat">0</b><small>SCORE</small></div>
+      </div>
+
+      <button class="play-btn" id="playBtn"><span>PLAY</span><small>Meet a rival</small></button>
+    </section>
+
+    <section class="screen" id="gameScreen">
+      <header class="scene-header">
+        <button class="back-btn" id="backBtn">‹</button>
+        <div class="scene-title"><small id="locationLabel">CAFE DISTRICT</small><b id="dayLabel">DATE 1</b></div>
+        <div class="energy-pill">⚡ <b id="gameEnergy">5</b></div>
+      </header>
+
+      <div class="dialogue-bg" id="dialogueBg">
+        <div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
+        <div class="character rival" id="rivalCharacter">
+          <div class="rival-head" id="rivalHead"><div class="rival-hair"></div><div class="rival-face"><i></i><i></i><em></em></div></div>
+          <div class="rival-body" id="rivalBody"><div class="badge">★</div></div>
+          <div class="rival-arm ra1"></div><div class="rival-arm ra2"></div>
+        </div>
+        <div class="name-tag"><small id="rivalRole">THE COOL RIVAL</small><b id="rivalName">ZARA</b></div>
+      </div>
+
+      <div class="dialogue-box">
+        <div class="affection"><span>AFFECTION</span><div class="hearts-track" id="heartsTrack"></div></div>
+        <p class="dialogue" id="dialogueText">Hey! I was hoping you'd show up. Want to grab something sweet?</p>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="resultScreen">
+      <div class="result-sparkles">★  ✦  ★</div>
+      <div class="result-card">
+        <small id="resultKicker">DATE COMPLETE</small>
+        <h2 id="resultTitle">Sweet Moment!</h2>
+        <div class="result-avatar" id="resultAvatar">Z</div>
+        <p id="resultText">Zara smiles. Maybe this rivalry has a softer side.</p>
+        <div class="result-stats">
+          <div><span>♥</span><b id="resultHearts">3</b><small>HEARTS</small></div>
+          <div><span>★</span><b id="resultScore">120</b><small>POINTS</small></div>
+        </div>
+      </div>
+      <button class="play-btn" id="continueBtn"><span>NEXT DATE</span><small>Keep the story going</small></button>
+    </section>
+
+    <div class="menu-panel" id="menuPanel">
+      <button class="menu-close" id="menuClose">×</button>
+      <h3>STARCADE ROMANCE</h3>
+      <button class="menu-item" id="resetBtn">↻ RESET GAME</button>
+      <p>Original characters & artwork</p>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
