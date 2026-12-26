@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Moonbound</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10162c;font-family:system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}.hud{position:fixed;z-index:3;left:20px;right:20px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;pointer-events:none;text-shadow:0 2px 8px #08102e}.brand{font-weight:900;font-size:20px;letter-spacing:.12em}.brand i{display:inline-block;width:11px;height:11px;background:#ffc857;border-radius:50%;margin-right:9px;box-shadow:0 0 14px #ffc857}.stats{text-align:right;font-size:13px;font-weight:800;letter-spacing:.08em}.hearts{font-size:19px;color:#ff6e7a;letter-spacing:3px}.coin{color:#ffd85a;margin-left:12px}.controls{position:fixed;z-index:4;bottom:max(18px,env(safe-area-inset-bottom));left:18px;right:18px;display:none;justify-content:space-between;pointer-events:none}.move{display:flex;gap:10px}.control{pointer-events:auto;width:62px;height:62px;border:2px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(18,24,56,.72);color:white;font-size:28px;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.2);backdrop-filter:blur(8px);user-select:none}.control:active,.control.on{background:rgba(111,122,255,.8);transform:scale(.94)}.jump{width:76px;height:76px;font-size:16px;font-weight:900}.overlay{position:fixed;z-index:5;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(9,13,35,.25),rgba(9,13,35,.7));color:white}.card{text-align:center;padding:28px}.card h1{font-size:clamp(48px,9vw,92px);line-height:.9;margin:0 0 12px;letter-spacing:-.06em;text-shadow:0 8px 30px #10162c}.card p{opacity:.85;margin:0 0 22px}.card button{border:0;border-radius:999px;background:#ffd75a;color:#17204a;padding:15px 28px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 10px 30px rgba(255,215,90,.25)}@media(pointer:coarse),(max-width:900px){.controls{display:flex}.hud{top:10px}.brand{font-size:15px}.stats{font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud"><div class="brand"><i></i>MOONBOUND</div><div class="stats"><div class="hearts" id="hearts">♥♥♥</div><div><span id="level">LEVEL 1</span><span class="coin">● <b id="coins">0</b>/6</span></div></div></div>
+<div class="controls"><div class="move"><button class="control" id="left" aria-label="Move left">◀</button><button class="control" id="right" aria-label="Move right">▶</button></div><button class="control jump" id="jump">JUMP</button></div>
+<div class="overlay" id="overlay"><div class="card"><h1 id="title">MOONBOUND</h1><p id="subtitle">Reach the beacon through the ruins.</p><button id="start">START RUN</button></div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,scale,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);scale=Math.max(.72,Math.min(1.15,H/760));}
+addEventListener('resize',resize);resize();
+const keys={},touch={};
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault;});addEventListener('keyup',e=>keys[e.code]=false);
+function bind(id,key){const el=window.document.querySelector('#'+id);const on=e=>{e.preventDefault();touch[key]=true;el.classList.add('on')};const off=e=>{e.preventDefault();touch[key]=false;el.classList.remove('on')};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off)}bind('left','left');bind('right','right');bind('jump','jump');
+let player,platforms,coins,particles,goal,hearts,coinCount,level,won,started=false,checkpoint,camera;
+const levels=[
+ {spawn:[110,460],goal:[2600,300],platforms:[[0,550,420,210],[500,500,260,260],[820,430,230,330],[1100,520,300,240],[1500,430,220,330],[1810,350,250,410],[2160,460,180,300],[2440,390,330,370]],coins:[[310,510],[610,460],[910,390],[1160,480],[1590,390],[2250,420]],check:[120,470]},
+ {spawn:[90,470],goal:[2800,180],platforms:[[0,560,300,200],[370,500,180,260],[630,430,300,330],[1000,350,220,410],[1300,470,180,290],[1550,390,260,370],[1900,520,180,240],[2160,430,220,330],[2470,350,190,410],[2730,260,310,500]],coins:[[420,460],[700,390],[1090,310],[1380,430],[1650,350],[2560,310]],check:[400,470]},
+ {spawn:[100,500],goal:[3040,180],platforms:[[0,590,220,170],[300,520,160,240],[540,450,220,310],[850,380,180,380],[1120,520,200,240],[1400,430,210,330],[1690,330,220,430],[2020,500,150,260],[2260,410,250,350],[2600,320,180,440],[2860,220,320,540]],coins:[[350,480],[610,410],[920,340],[1470,390],[1770,290],[2680,280]],check:[320,490]}
+];
+function resetLevel(n){level=n;const l=levels[n];player={x:l.spawn[0],y:l.spawn[1],w:34,h:46,vx:0,vy:0,on:false,facing:1,inv:0};platforms=l.platforms.map(p=>({x:p[0],y:p[1],w:p[2],h:p[3]}));coins=l.coins.map((p,i)=>({x:p[0],y:p[1],r:12,taken:false,phase:i*.8}));particles=[];goal={x:l.goal[0],y:l.goal[1],w:42,h:96};hearts=3;coinCount=0;won=false;checkpoint={x:l.check[0],y:l.check[1]};camera=0;updateHud()}
+function updateHud(){document.getElementById('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);document.getElementById('coins').textContent=coinCount;document.getElementById('level').textContent='LEVEL '+(level+1)}
+resetLevel(0);
+function start(){if(won)return;started=true;document.getElementById('overlay').style.display='none'}
+document.getElementById('start').onclick=start;
+function burst(x,y,c,n=12){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random-.5)*9,vy:(Math.random-.5)*9-2,a:1,c,s:Math.random()*4+2})}
+function rects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(){if(!started||won)return;const left=keys.ArrowLeft||keys.KeyA||touch.left,right=keys.ArrowRight||keys.KeyD||touch.right,jump=keys.ArrowUp||keys.KeyW||keys.Space||touch.jump;
+ if(left){player.vx-=1.1;player.facing=-1}if(right){player.vx+=1.1;player.facing=1}if(!left&&!right)player.vx*=.82;player.vx=Math.max(-7,Math.min(7,player.vx));
+ if(jump&&player.on){player.vy=-13.8;player.on=false;burst(player.x+17,player.y+44,'#b9c4ff',5)}
+ player.vy+=.68;player.vy=Math.min(16,player.vy);player.on=false;
+ player.x+=player.vx;for(const p of platforms){if(rects(player,p)){if(player.vx>0)player.x=p.x-player.w;if(player.vx<0)player.x=p.x+p.w;player.vx=0}}
+ player.y+=player.vy;for(const p of platforms){if(rects(player,p)){if(player.vy>0){player.y=p.y-player.h;player.vy=0;player.on=true}else if(player.vy<0){player.y=p.y+p.h;player.vy=0}}}
+ if(player.y>H/scale+300){hurt()}if(player.inv>0)player.inv--;
+ for(const c of coins){if(!c.taken&&Math.hypot(player.x+17-c.x,player.y+23-c.y)<38){c.taken=true;coinCount++;burst(c.x,c.y,'#ffd75a',14);updateHud()}}
+ if(player.x>checkpoint.x+900)checkpoint={x:player.x-100,y:player.y};
+ if(rects(player,goal)){won=true;started=false;setTimeout(()=>{if(level<levels.length-1){resetLevel(level+1);started=true}else{showEnd()}},700)}
+ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.a-=.025});particles=particles.filter(p=>p.a>0);
+ const target=player.x-W*.38/scale;camera+=(target-camera)*.08;camera=Math.max(0,camera);
+}
+function hurt(){if(player.inv>0)return;hearts--;updateHud();burst(player.x+17,player.y+20,'#ff6e7a',18);if(hearts<=0){hearts=3;player.x=checkpoint.x;player.y=checkpoint.y;coinCount=0;coins.forEach(c=>c.taken=false)}else{player.x=checkpoint.x;player.y=checkpoint.y}player.vx=0;player.vy=0;player.inv=120}
+function showEnd(){const o=document.getElementById('overlay'),b=document.getElementById('start');document.getElementById('title').textContent='RUN COMPLETE';document.getElementById('subtitle').textContent='The beacon burns once more.';b.textContent='PLAY AGAIN';o.style.display='grid';b.onclick=()=>{resetLevel(0);started=true;o.style.display='none'}}
+function draw(){ctx.clearRect(0,0,W,H);const grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#7788c9');grd.addColorStop(.55,'#c09bc5');grd.addColorStop(1,'#7b668d');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+ // stars
+ ctx.fillStyle='rgba(255,248,205,.75)';for(let i=0;i<35;i++){let x=((i*173-camera*.08)%2200+2200)%2200*scale;let y=(30+(i*67)%240)*scale;if(x<W)ctx.fillRect(x,y,1.5,1.5)}
+ ctx.save();ctx.scale(scale,scale);ctx.translate(-camera,0);
+ // far silhouettes
+ ctx.fillStyle='#59628f';ctx.beginPath();ctx.moveTo(-200,510);for(let x=-200;x<3200;x+=180){ctx.lineTo(x,510-Math.sin(x*.008)*55-Math.random()*0);ctx.lineTo(x+90,430-Math.sin(x*.015)*40)}ctx.lineTo(3200,760);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#454d78';for(let i=0;i<18;i++){let x=i*210-camera*.12;if(x>-100&&x<W/scale+100){ctx.fillRect(x,250+(i%3)*50,35,300);ctx.beginPath();ctx.moveTo(x-8,250+(i%3)*50);ctx.lineTo(x+17,225+(i%3)*50);ctx.lineTo(x+43,250+(i%3)*50);ctx.fill()}}
+ // platforms
+ for(const p of platforms){ctx.fillStyle='#293052';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#9e9bc2';ctx.fillRect(p.x,p.y,p.w,14);ctx.fillStyle='#bcb7d2';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#3b4268';for(let x=p.x+18;x<p.x+p.w;x+=34)ctx.fillRect(x,p.y+30,4,70)}
+ // coins
+ for(const c of coins){if(c.taken)continue;let y=c.y+Math.sin(performance.now()/300+c.phase)*5;ctx.fillStyle='#f9c74f';ctx.beginPath();ctx.arc(c.x,y,c.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff1a6';ctx.beginPath();ctx.arc(c.x-3,y-3,3,0,Math.PI*2);ctx.fill()}
+ // beacon
+ ctx.fillStyle='#b9c8ff';ctx.shadowColor='#86c7ff';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(goal.x+21,goal.y+15,20,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#4d557c';ctx.fillRect(goal.x+8,goal.y+30,26,66);ctx.fillStyle='#8791bb';ctx.fillRect(goal.x,goal.y+75,42,21);
+ // player
+ if(!player.inv||player.inv%10<5){ctx.fillStyle='#f4f1dc';ctx.beginPath();ctx.arc(player.x+17,player.y+15,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#252d55';ctx.fillRect(player.x+12,player.y+25,22,23);ctx.fillStyle='#d9a486';ctx.fillRect(player.x+11,player.y+10,5,5);ctx.fillRect(player.x+24,player.y+10,5,5);ctx.fillStyle='#252d55';ctx.fillRect(player.x+9,player.y+48,8,13);ctx.fillRect(player.x+23,player.y+48,8,13);ctx.fillStyle='#ffcf70';ctx.fillRect(player.x+(player.facing>0?32:2),player.y+20,5,9)}
+ for(const p of particles){ctx.globalAlpha=p.a;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s)}ctx.globalAlpha=1;
+ ctx.restore();
+ requestAnimationFrame(loop)}
+function loop(){update();draw()}loop();
+</script>
+</body>
+</html>
